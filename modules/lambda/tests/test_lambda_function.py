@@ -38,6 +38,7 @@ def lambda_module(monkeypatch):
         yield importlib.reload(lambda_function)
 
 
+
 def test_first_visit_returns_count_one(lambda_module):
     response = lambda_module.lambda_handler({}, None)
 

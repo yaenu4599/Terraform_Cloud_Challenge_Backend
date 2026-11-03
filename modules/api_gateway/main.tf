@@ -52,6 +52,36 @@ resource "aws_apigatewayv2_api_mapping" "main_api_mapping" {
   stage       = aws_apigatewayv2_stage.main_api_stage.id
 }
 
+#---------------------
+# domain 
+#----------------------
+
+resource "aws_apigatewayv2_domain_name" "main_api_domain" {
+  domain_name = var.api_sub_domain
+
+  domain_name_configuration {
+    certificate_arn = aws_acm_certificate_validation.main_api_cert_validation.certificate_arn
+    endpoint_type   = "REGIONAL"
+    security_policy = "TLS_1_2"
+  }
+
+  tags = merge( var.general_tags, {
+    Name = "api-domain-${var.api_sub_domain}"
+  })
+}
+
+resource "aws_route53_record" "main_api_record" {
+  zone_id = var.hosted_zone_root
+  name    = var.api_sub_domain
+  type    = "A"
+
+  alias {
+    name                   = aws_apigatewayv2_domain_name.main_api_domain.domain_name_configuration[0].target_domain_name
+    zone_id                = aws_apigatewayv2_domain_name.main_api_domain.domain_name_configuration[0].hosted_zone_id
+    evaluate_target_health = false
+  }
+}
+
 #-----------------------------------------
 # cert
 #----------------------------------------
@@ -89,36 +119,6 @@ resource "aws_route53_record" "main_api_cert_record" {
 resource "aws_acm_certificate_validation" "main_api_cert_validation" {
   certificate_arn         = aws_acm_certificate.main_api_cert.arn
   validation_record_fqdns = [for r in aws_route53_record.main_api_cert_record : r.fqdn]
-}
-
-#---------------------
-# domain 
-#----------------------
-
-resource "aws_apigatewayv2_domain_name" "main_api_domain" {
-  domain_name = var.api_sub_domain
-
-  domain_name_configuration {
-    certificate_arn = aws_acm_certificate_validation.main_api_cert_validation.certificate_arn
-    endpoint_type   = "REGIONAL"
-    security_policy = "TLS_1_2"
-  }
-
-  tags = merge( var.general_tags, {
-    Name = "api-domain-${var.api_sub_domain}"
-  })
-}
-
-resource "aws_route53_record" "main_api_record" {
-  zone_id = var.hosted_zone_root
-  name    = var.api_sub_domain
-  type    = "A"
-
-  alias {
-    name                   = aws_apigatewayv2_domain_name.main_api_domain.domain_name_configuration[0].target_domain_name
-    zone_id                = aws_apigatewayv2_domain_name.main_api_domain.domain_name_configuration[0].hosted_zone_id
-    evaluate_target_health = false
-  }
 }
 
 #---------------------

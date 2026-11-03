@@ -1,8 +1,16 @@
+#--------------------------------------------------------
+# pulling python file to create the funciton with
+#---------------------------------------------------------
+
 data "archive_file" "main" {
   type        = "zip"
   source_file = "${path.module}/src/lambda_function.py"
   output_path = "${path.module}/build/lambda_function.zip"
 }
+
+#----------------------------------
+# create function
+#----------------------------------
 
 resource "aws_lambda_function" "main" {
   function_name = "${var.environment}-visitor-counter"

@@ -1,3 +1,7 @@
+#--------------------------------------
+# table creation
+#--------------------------------------
+
 resource "aws_dynamodb_table" "main" {
   name         = "${var.environment}-WebsiteVisitors"
   billing_mode = "PAY_PER_REQUEST"
