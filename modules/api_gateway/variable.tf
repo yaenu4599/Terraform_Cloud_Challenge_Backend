@@ -17,17 +17,12 @@ variable "environment" {
 #-------------------------------------------------------------
 
 variable "hosted_zone_root" {
-  description = "wich hosted zone the records should be created"
-  type = string
+  description = "id of the hosted zone the records are created in"
+  type        = string
 }
 
 variable "lambda_invoke_arn" {
   description = "invoke arn of the lambda the api forwards requests to"
-  type        = string
-}
-
-variable "lambda_function_name" {
-  description = "name of the lambda, needed to allow the api gateway to invoke it"
   type        = string
 }
 
@@ -37,7 +32,7 @@ variable "allowed_origins" {
 }
 
 variable "api_sub_domain" {
-  description = "to give the api a specific domain, that it does not change everytime"
+  description = "fixed domain of the api, so its url never changes"
   type        = string
 }
 

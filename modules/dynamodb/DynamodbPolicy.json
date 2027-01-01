@@ -1,0 +1,42 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "ManageVisitorTable",
+            "Effect": "Allow",
+            "Action": [
+                "dynamodb:CreateTable",
+                "dynamodb:UpdateTable",
+                "dynamodb:DeleteTable",
+                "dynamodb:TagResource",
+                "dynamodb:UntagResource"
+            ],
+            "Resource": "arn:aws:dynamodb:<your-region>:<your-account-id>:table/<your-table-name>"
+        },
+        {
+            "Sid": "ReadVisitorTableSettings",
+            "Effect": "Allow",
+            "Action": [
+                "dynamodb:DescribeTable",
+                "dynamodb:DescribeContinuousBackups",
+                "dynamodb:DescribeTimeToLive",
+                "dynamodb:ListTagsOfResource"
+            ],
+            "Resource": "arn:aws:dynamodb:<your-region>:<your-account-id>:table/<your-table-name>"
+        },
+        {
+            "Sid": "DenyRemovingOwnershipTags",
+            "Effect": "Deny",
+            "Action": "dynamodb:UntagResource",
+            "Resource": "*",
+            "Condition": {
+                "ForAnyValue:StringEquals": {
+                    "aws:TagKeys": [
+                        "ManagedBy",
+                        "Project"
+                    ]
+                }
+            }
+        }
+    ]
+}

@@ -9,7 +9,7 @@ variable "environment" {
 }
 
 variable "managedby" {
-  description = "to tag resources add with terraform"
+  description = "to tag all the resources managed by terraform"
   type        = string
   default     = "terraform"
 }
@@ -19,7 +19,7 @@ variable "managedby" {
 #-------------------------------------------------------------
 
 variable "bucket_main" {
-  description = "s3 bucked containing the index file and images"
+  description = "s3 bucket containing the index file and images"
   type        = string
 }
 
@@ -28,20 +28,13 @@ variable "bucket_main" {
 #-------------------------------------------------------------
 
 variable "root_domain" {
-  description = "root domain of the private hosted zone"
+  description = "root domain of the public hosted zone, also the domain of the website"
   type        = string
-  default     = "resume-challange-yannik-hofer.com"
-}
-variable "sub_domain" {
-  description = "currently for testing, to see if the creat process works"
-  type        = string
-  default     = "test2.resume-challange-yannik-hofer.com"
 }
 
 variable "api_sub_domain" {
-  description = "to give the api a specific domain, that it does not change everytime"
+  description = "fixed domain of the api, so its url never changes"
   type        = string
-  default     = "api.resume-challange-yannik-hofer.com"
 }
 
 

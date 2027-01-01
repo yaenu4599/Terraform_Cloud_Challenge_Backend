@@ -1,0 +1,111 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "ManageWebsiteDistribution",
+            "Effect": "Allow",
+            "Action": [
+                "cloudfront:CreateDistribution",
+                "cloudfront:GetDistribution",
+                "cloudfront:UpdateDistribution",
+                "cloudfront:DeleteDistribution",
+                "cloudfront:TagResource",
+                "cloudfront:UntagResource",
+                "cloudfront:ListTagsForResource"
+            ],
+            "Resource": "arn:aws:cloudfront::<your-account-id>:distribution/*"
+        },
+        {
+            "Sid": "ManageOriginAccessControl",
+            "Effect": "Allow",
+            "Action": [
+                "cloudfront:CreateOriginAccessControl",
+                "cloudfront:GetOriginAccessControl",
+                "cloudfront:UpdateOriginAccessControl",
+                "cloudfront:DeleteOriginAccessControl"
+            ],
+            "Resource": "arn:aws:cloudfront::<your-account-id>:origin-access-control/*"
+        },
+        {
+            "Sid": "ManageSecurityHeadersPolicy",
+            "Effect": "Allow",
+            "Action": [
+                "cloudfront:CreateResponseHeadersPolicy",
+                "cloudfront:GetResponseHeadersPolicy",
+                "cloudfront:UpdateResponseHeadersPolicy",
+                "cloudfront:DeleteResponseHeadersPolicy"
+            ],
+            "Resource": "arn:aws:cloudfront::<your-account-id>:response-headers-policy/*"
+        },
+        {
+            "Sid": "RequestWebsiteCertificate",
+            "Effect": "Allow",
+            "Action": "acm:RequestCertificate",
+            "Resource": "*"
+        },
+        {
+            "Sid": "ManageWebsiteCertificate",
+            "Effect": "Allow",
+            "Action": [
+                "acm:DescribeCertificate",
+                "acm:DeleteCertificate",
+                "acm:AddTagsToCertificate",
+                "acm:RemoveTagsFromCertificate",
+                "acm:ListTagsForCertificate"
+            ],
+            "Resource": "arn:aws:acm:us-east-1:<your-account-id>:certificate/*"
+        },
+        {
+            "Sid": "ManageWebsiteRecords",
+            "Effect": "Allow",
+            "Action": [
+                "route53:ChangeResourceRecordSets",
+                "route53:ListResourceRecordSets"
+            ],
+            "Resource": "arn:aws:route53:::hostedzone/<your-hosted-zone-id>"
+        },
+        {
+            "Sid": "WaitForRecordChanges",
+            "Effect": "Allow",
+            "Action": "route53:GetChange",
+            "Resource": "arn:aws:route53:::change/*"
+        },
+        {
+            "Sid": "ListParameters",
+            "Effect": "Allow",
+            "Action": "ssm:DescribeParameters",
+            "Resource": "*"
+        },
+        {
+            "Sid": "ManageDistributionIdParameter",
+            "Effect": "Allow",
+            "Action": [
+                "ssm:PutParameter",
+                "ssm:GetParameter",
+                "ssm:DeleteParameter",
+                "ssm:AddTagsToResource",
+                "ssm:RemoveTagsFromResource",
+                "ssm:ListTagsForResource"
+            ],
+            "Resource": "arn:aws:ssm:<your-region>:<your-account-id>:parameter/<your-parameter-name>"
+        },
+        {
+            "Sid": "DenyRemovingOwnershipTags",
+            "Effect": "Deny",
+            "Action": [
+                "cloudfront:UntagResource",
+                "acm:RemoveTagsFromCertificate",
+                "ssm:RemoveTagsFromResource"
+            ],
+            "Resource": "*",
+            "Condition": {
+                "ForAnyValue:StringEquals": {
+                    "aws:TagKeys": [
+                        "ManagedBy",
+                        "Project"
+                    ]
+                }
+            }
+        }
+    ]
+}

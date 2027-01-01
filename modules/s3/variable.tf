@@ -17,12 +17,12 @@ variable "environment" {
 #-------------------------------------------------------------
 
 variable "bucket_main" {
-  description = "s3 bucked containing the index file and images"
+  description = "s3 bucket containing the index file and images"
   type        = string
 }
 
-variable "cloudfront_arn"{
+variable "cloudfront_arn" {
   description = "from the cloudfront module, used for the origin policy"
-  type = string
+  type        = string
 }
 

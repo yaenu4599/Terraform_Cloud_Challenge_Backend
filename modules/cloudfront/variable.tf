@@ -7,18 +7,13 @@ variable "general_tags" {
   type        = map(string)
 }
 
-variable "environment" {
-  description = "to tag all the resources with an environment"
-  type        = string
-}
-
 #-------------------------------------------------------------
 # input
 #-------------------------------------------------------------
 
 variable "hosted_zone_root" {
-  description = "wich hosted zone the records should be created"
-  type = string
+  description = "id of the hosted zone the records are created in"
+  type        = string
 }
 
 variable "main_bucket_regional_domain_name" {
@@ -27,14 +22,14 @@ variable "main_bucket_regional_domain_name" {
 }
 
 variable "root_domain" {
-  description = "root domain of the private hosted zone"
-  type        = string
-}
-variable "sub_domain" {
-  description = "currently for testing, to see if the creat process works"
+  description = "root domain of the public hosted zone, also the domain of the website"
   type        = string
 }
 
+variable "api_sub_domain" {
+  description = "domain of the api, the only address the content security policy lets the website call"
+  type        = string
+}
 
 
 

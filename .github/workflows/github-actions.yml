@@ -41,6 +41,8 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     env:
+      TF_VAR_root_domain: ${{ vars.ROOT_DOMAIN }}
+      TF_VAR_api_sub_domain: ${{ vars.api_sub_domain }}
       TF_VAR_bucket_main: ${{ vars.BUCKET_MAIN }}
       TF_VAR_lambda_execution_role_arn: ${{ secrets.LAMBDA_EXECUTION_ROLE_ARN }}
     steps:
@@ -56,6 +58,8 @@ jobs:
 
       - name: setup terraform
         uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17.0" # same versions as required_version in provider.tf
 
       - name: terraform init with s3 backend
         run: terraform init -backend-config="bucket=${{ secrets.BUCKET_BACKEND }}"

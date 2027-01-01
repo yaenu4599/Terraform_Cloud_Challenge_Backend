@@ -49,3 +49,7 @@ modules/lambda/build/
 .venv/
 __pycache__/
 .pytest_cache/
+
+# just a test file, used for making iam permissions
+test.json
+test.improved.json

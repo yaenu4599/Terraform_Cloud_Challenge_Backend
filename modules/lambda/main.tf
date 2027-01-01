@@ -1,5 +1,5 @@
 #--------------------------------------------------------
-# pulling python file to create the funciton with
+# package the lambda function code
 #---------------------------------------------------------
 
 data "archive_file" "main" {
@@ -31,3 +31,26 @@ resource "aws_lambda_function" "main" {
     Name = "${var.environment}-visitor-counter"
   })
 }
+
+resource "aws_cloudwatch_log_group" "lambda" {
+  name              = "/aws/lambda/${aws_lambda_function.main.function_name}"
+  retention_in_days = 14
+
+  tags = merge(var.general_tags, {
+    Name = "${var.environment}-lambda-Cloudwatch-logs-Group"
+  })
+
+}
+
+#----------------------------------------
+# api permission to invoke lambda
+#-----------------------------------------
+
+resource "aws_lambda_permission" "lambda_api_permission" {
+  statement_id  = "AllowExecutionFromAPIGateway"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.main.id
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${var.api_execution_arn}/*/POST/visitors"
+}
+

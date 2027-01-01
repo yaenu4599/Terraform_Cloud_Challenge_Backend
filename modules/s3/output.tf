@@ -1,15 +1,15 @@
 output "main_bucket_arn" {
-  description = "arn for th maine bucked holding the index"
+  description = "arn of the main bucket holding the website files"
   value       = aws_s3_bucket.main.arn
 }
 
 output "main_bucket_name" {
-  description = "arn for the maine bucked holding the index"
+  description = "name of the main bucket holding the website files"
   value       = aws_s3_bucket.main.bucket
 }
 
 output "main_bucket_id" {
-  description = "id of the main bucked to use for other resources"
+  description = "id of the main bucket to use for other resources"
   value       = aws_s3_bucket.main.id
 }
 

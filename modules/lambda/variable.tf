@@ -25,3 +25,8 @@ variable "lambda_execution_role_arn" {
   type        = string
   description = "arn of the manually created iam role for the lambda function"
 }
+
+variable "api_execution_arn" {
+  type        = string
+  description = "api execution arn for the lambda permission"
+}

@@ -1,5 +1,5 @@
 #------------------------------
-# preperation
+# preparation
 #------------------------------
 
 locals {
@@ -9,7 +9,7 @@ locals {
   general_tags = {
     ManagedBy   = var.managedby
     Environment = var.environment
-    Project     = "Terraform-Resume-Challange"
+    Project     = "Terraform-Resume-Challenge"
   }
 }
 
@@ -36,13 +36,12 @@ module "cloudfront" {
   source = "./modules/cloudfront"
 
   general_tags = local.general_tags
-  environment  = var.environment
 
   main_bucket_regional_domain_name = module.s3.main_bucket_regional_domain_name
 
   hosted_zone_root = local.hosted_zone_root
   root_domain      = var.root_domain
-  sub_domain       = var.sub_domain
+  api_sub_domain   = var.api_sub_domain
 
   providers = {
     aws           = aws
@@ -65,6 +64,7 @@ module "lambda" {
 
   dynamodb_table_name       = module.dynamodb.dynamodb_table_name
   lambda_execution_role_arn = var.lambda_execution_role_arn
+  api_execution_arn         = module.http_api_gateway.api_execution_arn
 }
 
 module "http_api_gateway" {
@@ -73,9 +73,8 @@ module "http_api_gateway" {
   general_tags = local.general_tags
   environment  = var.environment
 
-  hosted_zone_root     = local.hosted_zone_root
-  lambda_invoke_arn    = module.lambda.lambda_invoke_arn
-  lambda_function_name = module.lambda.lambda_function_name
-  allowed_origins      = ["https://${var.sub_domain}"]
-  api_sub_domain       = var.api_sub_domain
+  hosted_zone_root  = local.hosted_zone_root
+  lambda_invoke_arn = module.lambda.lambda_invoke_arn
+  allowed_origins   = ["https://${var.root_domain}"]
+  api_sub_domain    = var.api_sub_domain
 }

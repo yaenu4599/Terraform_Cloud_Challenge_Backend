@@ -1,0 +1,79 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "CreateWebsiteBucket",
+            "Effect": "Allow",
+            "Action": [
+                "s3:CreateBucket",
+                "s3:PutBucketTagging"
+            ],
+            "Resource": "arn:aws:s3:::<your-bucket-name>"
+        },
+        {
+            "Sid": "ConfigureAndDeleteWebsiteBucket",
+            "Effect": "Allow",
+            "Action": [
+                "s3:PutBucketVersioning",
+                "s3:PutEncryptionConfiguration",
+                "s3:PutBucketPublicAccessBlock",
+                "s3:PutBucketPolicy",
+                "s3:DeleteBucketPolicy",
+                "s3:TagResource",
+                "s3:UntagResource",
+                "s3:DeleteBucket"
+            ],
+            "Resource": "arn:aws:s3:::<your-bucket-name>"
+        },
+        {
+            "Sid": "ReadWebsiteBucketSettings",
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetBucketVersioning",
+                "s3:GetEncryptionConfiguration",
+                "s3:GetBucketPublicAccessBlock",
+                "s3:GetBucketTagging",
+                "s3:ListTagsForResource",
+                "s3:ListBucket",
+                "s3:ListBucketVersions",
+                "s3:GetBucketPolicy",
+                "s3:GetBucketAcl",
+                "s3:GetBucketCORS",
+                "s3:GetBucketWebsite",
+                "s3:GetAccelerateConfiguration",
+                "s3:GetBucketPolicyStatus",
+                "s3:GetBucketRequestPayment",
+                "s3:GetIntelligentTieringConfiguration",
+                "s3:GetBucketLogging",
+                "s3:GetLifecycleConfiguration",
+                "s3:GetReplicationConfiguration",
+                "s3:GetBucketObjectLockConfiguration",
+                "s3:GetBucketLocation"
+            ],
+            "Resource": "arn:aws:s3:::<your-bucket-name>"
+        },
+        {
+            "Sid": "EmptyWebsiteBucketOnDestroy",
+            "Effect": "Allow",
+            "Action": [
+                "s3:DeleteObject",
+                "s3:DeleteObjectVersion"
+            ],
+            "Resource": "arn:aws:s3:::<your-bucket-name>/*"
+        },
+        {
+            "Sid": "DenyRemovingOwnershipTags",
+            "Effect": "Deny",
+            "Action": "s3:UntagResource",
+            "Resource": "*",
+            "Condition": {
+                "ForAnyValue:StringEquals": {
+                    "aws:TagKeys": [
+                        "ManagedBy",
+                        "Project"
+                    ]
+                }
+            }
+        }
+    ]
+}

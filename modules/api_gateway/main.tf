@@ -3,8 +3,9 @@
 #----------------------
 
 resource "aws_apigatewayv2_api" "main_api_gateway" {
-  name          = "${var.environment}-http-api"
-  protocol_type = "HTTP"
+  name                         = "${var.environment}-http-api"
+  protocol_type                = "HTTP"
+  disable_execute_api_endpoint = true
 
   cors_configuration {
     allow_origins = var.allowed_origins
@@ -41,8 +42,33 @@ resource "aws_apigatewayv2_stage" "main_api_stage" {
     throttling_rate_limit  = 5
   }
 
+  # one json line per request, also for requests that never reach the lambda
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.api_access_logs.arn
+    format = jsonencode({
+      requestId        = "$context.requestId"
+      requestTime      = "$context.requestTime"
+      httpMethod       = "$context.httpMethod"
+      path             = "$context.path"
+      routeKey         = "$context.routeKey"
+      status           = "$context.status"
+      responseLatency  = "$context.responseLatency"
+      errorMessage     = "$context.error.message"
+      integrationError = "$context.integrationErrorMessage"
+    })
+  }
+
   tags = merge(var.general_tags, {
     Name = "${var.environment}-http-api-stage"
+  })
+}
+
+resource "aws_cloudwatch_log_group" "api_access_logs" {
+  name              = "/aws/apigateway/${var.environment}-http-api"
+  retention_in_days = 14
+
+  tags = merge(var.general_tags, {
+    Name = "${var.environment}-http-api-access-logs"
   })
 }
 
@@ -65,7 +91,7 @@ resource "aws_apigatewayv2_domain_name" "main_api_domain" {
     security_policy = "TLS_1_2"
   }
 
-  tags = merge( var.general_tags, {
+  tags = merge(var.general_tags, {
     Name = "api-domain-${var.api_sub_domain}"
   })
 }
@@ -94,8 +120,8 @@ resource "aws_acm_certificate" "main_api_cert" {
     create_before_destroy = true
   }
 
-    tags = merge(var.general_tags, {
-    Name = "api-cert-${var.api_sub_domain}"
+  tags = merge(var.general_tags, {
+    Name = "cert-api-${var.api_sub_domain}"
   })
 }
 
@@ -121,16 +147,6 @@ resource "aws_acm_certificate_validation" "main_api_cert_validation" {
   validation_record_fqdns = [for r in aws_route53_record.main_api_cert_record : r.fqdn]
 }
 
-#---------------------
-# lambda permission
-#----------------------
 
-resource "aws_lambda_permission" "lambda_api_permission" {
-  statement_id  = "AllowExecutionFromAPIGateway"
-  action        = "lambda:InvokeFunction"
-  function_name = var.lambda_function_name
-  principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_apigatewayv2_api.main_api_gateway.execution_arn}/*/*/visitors"
-}
 
 

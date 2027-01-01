@@ -3,7 +3,8 @@
 #-----------------------------------
 
 resource "aws_s3_bucket" "main" {
-  bucket = var.bucket_main
+  bucket        = var.bucket_main
+  force_destroy = true
 
   tags = merge(var.general_tags, {
     Name = "${var.environment}-resume-main-bucket"
@@ -38,9 +39,9 @@ resource "aws_s3_bucket_public_access_block" "main" {
 }
 
 
-#---------------
+#--------------------------
 # origin policy
-#---------------
+#--------------------------
 
 data "aws_iam_policy_document" "origin_policy" {
   statement {
